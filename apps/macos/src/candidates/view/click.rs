@@ -42,21 +42,22 @@ impl CandidateView {
             }
             return;
         }
-        // 先放掉位图的借用：回调里上屏会重画这个视图
-        let target = self
-            .ivars()
-            .bitmap
-            .borrow()
-            .as_ref()
-            .and_then(|bitmap| bitmap.hit(point))
-            .or_else(|| self.system_candidate_at(point).map(HitTarget::Candidate));
-        let Some(target) = target else {
+        let Some(target) = self.target_at(point) else {
             return;
         };
         tracing::debug!(?target, "点击候选窗口");
         if let Some(handler) = &*self.ivars().on_click.borrow() {
             handler(target);
         }
+    }
+
+    /// 点在哪个目标上：位图画的按位图给的点击区域，系统绘制的按排版反算；两套排版不同，不能互相兜底。
+    /// 返回前放掉位图的借用：回调里上屏会重画这个视图。
+    pub(super) fn target_at(&self, point: NSPoint) -> Option<HitTarget> {
+        if let Some(bitmap) = &*self.ivars().bitmap.borrow() {
+            return bitmap.hit(point);
+        }
+        self.system_candidate_at(point).map(HitTarget::Candidate)
     }
 
     /// AppKit 系统绘制没有位图渲染器提供的点击区域，按同一套排版尺寸反算候选格。
@@ -78,15 +79,21 @@ impl CandidateView {
                     return None;
                 }
                 let row = ((point.y - body_y) / cells.row_height) as usize;
-                let origin = theme.padding + HIGHLIGHT_INSET;
-                let x = point.x - origin;
-                if x < 0.0 {
+                // 与 `draw_matrix` 同一个起点；高亮框向两侧各多出 HIGHLIGHT_INSET，相邻列在列间距中点分界
+                let x = point.x - (theme.padding + HIGHLIGHT_INSET);
+                if x < -HIGHLIGHT_INSET {
                     return None;
                 }
+                let last = cells.column_widths.len().saturating_sub(1);
                 let mut left = 0.0;
                 let mut column = None;
                 for (index, width) in cells.column_widths.iter().enumerate() {
-                    if x >= left && x <= left + width + HIGHLIGHT_INSET * 2.0 {
+                    let reach = if index == last {
+                        HIGHLIGHT_INSET
+                    } else {
+                        theme.column_gap / 2.0
+                    };
+                    if x <= left + width + reach {
                         column = Some(index);
                         break;
                     }
