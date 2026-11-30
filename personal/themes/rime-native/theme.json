@@ -52,7 +52,7 @@
     "vertical": { "radius": 15.5 },
     "horizontal": {
       "type": "frame", "direction": "column", "padding": 2,
-      "fill": "@surface", "radius": 13.5, "border": { "width": 0, "color": "@edge" },
+      "fill": "@surface", "radius": 14, "border": { "width": 0, "color": "@edge" },
       "effects": [],
       "children": [
         { "type": "use", "component": "top_line", "margin": [0, 12, 0, 12] },
