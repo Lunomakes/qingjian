@@ -1,6 +1,6 @@
-//! 系统绘制路径的矩阵排布：横排展开后的多行网格，规则与渲染器的 `renderer/matrix.rs` 一致——
-//! 一行 `frame.columns` 格，各列宽度由帧给（按整份候选估的，滚动时不变），超宽的候选截尾加「…」，
-//! 网格下面固定留一行信息（完整文本、译文、页码），信息行放不下的也截断，窗口宽度只由列宽决定。
+//! 系统绘制路径的矩阵排布：横排展开后的多行网格，规则与渲染器的 `renderer/build/matrix.rs` 一致——
+//! 一行 `frame.columns` 格，各列至少留帧给的宽，超宽的候选截尾加「…」（每格至少留两个字宽，不够的撑宽那一列），
+//! 网格下面固定留一行信息（完整文本、译文、页码），信息行放不下的也截断。
 
 use objc2_app_kit::{NSColor, NSFont};
 use objc2_foundation::{NSPoint, NSRect, NSSize};
@@ -10,6 +10,10 @@ use crate::candidates::frame::Frame;
 
 /// 帧没给列宽时，一格里候选词最多多宽（按候选字号的倍数）。
 const MAX_CELL_EMS: f64 = 4.0;
+
+/// 截断前每格至少留几个字宽，与渲染器的 `MIN_CELL_EMS` 一致：帧给的列宽只按单行那一页估时可能只有一个字宽，
+/// 两字词会只剩「…」；放不下的格子把那一列撑宽。
+const MIN_CELL_EMS: f64 = 2.0;
 
 /// 列宽在估出来的字宽之外再留一点：估宽按整字算，字形实际会多出零点几个点。
 const CELL_SLACK: f64 = 1.5;
@@ -151,7 +155,7 @@ impl CandidateView {
     }
 
     /// 每格的显示文字与各列宽度。序号列按最宽的一位数留，行与行才对得齐。
-    /// 列宽优先用帧给的（按整份候选估的，滚动时不变）；没给就按视口里实测、每格封顶 [`MAX_CELL_EMS`]。
+    /// 列宽至少是帧给的，不够两个字宽的格子按实测撑宽；没给就按视口里实测、每格封顶 [`MAX_CELL_EMS`]。
     pub(super) fn matrix_cells(&self, frame: &Frame) -> Cells {
         let theme = self.theme();
         let columns = frame.columns.max(1);
@@ -176,11 +180,10 @@ impl CandidateView {
                 let limit = fixed
                     .as_ref()
                     .map_or(em * MAX_CELL_EMS, |widths| widths[column]);
-                let (text, truncated) = self.truncate(&row.text, &theme.text_font, limit - cloud);
+                let limit = (limit - cloud).max(em * MIN_CELL_EMS + CELL_SLACK);
+                let (text, truncated) = self.truncate(&row.text, &theme.text_font, limit);
                 let size = self.measure(&text, &theme.text_font);
-                if fixed.is_none() {
-                    text_widths[column] = text_widths[column].max(size.width + cloud);
-                }
+                text_widths[column] = text_widths[column].max(size.width + cloud);
                 row_height = row_height.max(size.height + theme.row_padding * 2.0);
                 (text, truncated)
             })
