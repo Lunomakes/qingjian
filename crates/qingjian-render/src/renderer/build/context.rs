@@ -171,7 +171,9 @@ impl<'a> Context<'a> {
             index
         };
         let ems = *self.frame.column_ems.get(column)?;
-        Some(if row.cloud { ems - CLOUD_EMS } else { ems })
+        let floor = if row.cloud { ems - CLOUD_EMS } else { ems };
+        // 单字列或空位列放云端词时扣完是负数，不能当最小宽传给布局
+        (floor > 0.0).then_some(floor)
     }
 
     /// 译文片段绑定。
