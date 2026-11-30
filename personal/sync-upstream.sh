@@ -4,12 +4,17 @@
 set -e
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
-git fetch upstream
+git fetch --multiple upstream origin
+# 别处推过 personal 时本机这份落后，rebase 后强推会被拒，先停下手动合
+if ! git merge-base --is-ancestor origin/personal personal; then
+  echo "本地 personal 不包含 origin/personal 的提交，先手动合并后再同步" >&2
+  exit 1
+fi
 git push origin upstream/main:main
 git rebase upstream/main personal
 git push --force-with-lease origin personal
 apps/macos/scripts/bundle.sh --pkg
 pkg="$(ls -t target/pkg/qingjian-*-macos-*.pkg | head -1)"
-sudo installer -pkg "$pkg" -target /
+sudo -n installer -pkg "$pkg" -target /
 # postinstall 注册过，但装完后系统偶尔仍把青简从输入源里摘掉，以当前用户身份再注册一次
 "/Library/Input Methods/Qingjian.app/Contents/MacOS/qingjian-macos" --register
