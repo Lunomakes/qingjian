@@ -162,7 +162,10 @@ impl Backdrop {
         if installed.radius != radius {
             installed.radius = radius;
             match &installed.view {
-                MaterialView::Glass(view) => view.setCornerRadius(radius),
+                MaterialView::Glass(view) => {
+                    view.setCornerRadius(radius);
+                    clip_corners(view, radius);
+                }
                 MaterialView::Blur(view) => view.setMaskImage(Some(&rounded_mask(radius))),
             }
         }
@@ -230,6 +233,15 @@ fn build(mtm: MainThreadMarker, material: Material) -> MaterialView {
     // 输入法进程从不在前台，跟随窗口激活状态的话材质会一直是失活的灰
     view.setState(NSVisualEffectState::Active);
     MaterialView::Blur(view)
+}
+
+/// 新玻璃自带一圈半透明的边，系统投影沿它描出粗细不匀的黑线；按同一半径裁掉，外形与原生候选条一致。
+fn clip_corners(view: &NSView, radius: f64) {
+    view.setWantsLayer(true);
+    if let Some(layer) = view.layer() {
+        layer.setCornerRadius(radius);
+        layer.setMasksToBounds(true);
+    }
 }
 
 /// 毛玻璃的圆角遮罩：一个 `2r + 1` 见方的圆角块，四角按 `r` 切成九宫格拉伸到视图大小。
