@@ -42,13 +42,7 @@ impl CandidateView {
             return;
         }
         let point = self.convertPoint_fromView(event.locationInWindow(), None);
-        let target = self
-            .ivars()
-            .bitmap
-            .borrow()
-            .as_ref()
-            .and_then(|bitmap| bitmap.hit(point))
-            .or_else(|| self.system_candidate_at(point).map(HitTarget::Candidate));
+        let target = self.target_at(point);
         let offset = match target {
             Some(
                 HitTarget::Candidate(offset)
