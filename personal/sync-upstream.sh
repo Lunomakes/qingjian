@@ -18,3 +18,5 @@ pkg="$(ls -t target/pkg/qingjian-*-macos-*.pkg | head -1)"
 sudo -n installer -pkg "$pkg" -target /
 # postinstall 注册过，但装完后系统偶尔仍把青简从输入源里摘掉，以当前用户身份再注册一次
 "/Library/Input Methods/Qingjian.app/Contents/MacOS/qingjian-macos" --register
+# 菜单栏的输入法菜单缓存着重装前的启用状态，青简会一直显示成灰色；重启菜单代理（launchd 自动拉起）重读
+killall TextInputMenuAgent 2>/dev/null || true
