@@ -41,6 +41,9 @@ pub struct GeneralConfig {
     /// 候选窗口顶部的拼音行按高亮候选显示带调拼音（`gān'gà`），应用里的拼音不变。缺省关。
     pub show_tones: bool,
 
+    /// 是否显示含扩展区生僻字（U+20000–U+3FFFF）的候选。缺省关。
+    pub extension_chars: bool,
+
     /// 每页候选数，1–9。
     pub page_size: usize,
 
@@ -265,6 +268,7 @@ impl Default for GeneralConfig {
             learning_language: "en".to_owned(),
             translation_pos: true,
             show_tones: false,
+            extension_chars: false,
             page_size: MAX_PAGE_SIZE,
             page_keys: PAGE_KEY_OPTIONS[0].to_owned(),
             appearance: Some(Appearance::default()),

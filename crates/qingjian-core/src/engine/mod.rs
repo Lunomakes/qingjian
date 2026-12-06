@@ -149,6 +149,9 @@ pub struct Engine {
     /// 屏蔽词：候选文本里含有其中任何一个就整条丢掉。自定义短语不过这一关。
     blocked: Vec<String>,
 
+    /// 显示扩展区生僻字，缺省关。
+    extension_chars: bool,
+
     /// 通讯录（壳读系统通讯录交来，用户在设置里开了才有）：名字并进查词，见 [`Self::set_contacts`]。
     contacts: Option<crate::ContactBook>,
 
@@ -580,6 +583,7 @@ impl Engine {
             pair_punctuation: (true, false),
             custom_phrases: Vec::new(),
             blocked: Vec::new(),
+            extension_chars: false,
             contacts: None,
             english_in_chinese: true,
             chinese_first: false,

@@ -56,11 +56,12 @@ fn run() -> Result<(), CliError> {
 
     let started = Instant::now();
     let mut engine = build_engine(&args)?;
-    tracing::info!(total_ms = started.elapsed().as_millis(), "Engine 就绪");
+    tracing::info!(total_ms = started.elapsed().as_millis(), "engine ready");
     engine.set_english_mode(args.english_mode);
     engine.set_chinese_first(args.chinese_first);
     engine.set_spelling_correction(!args.no_spelling_correction);
     engine.set_show_tones(args.show_tones);
+    engine.set_extension_chars(args.extension_chars);
     engine.set_emoji_limit(usize::from(args.emoji_limit));
     tuning::apply(&mut engine, &args.tune)?;
     if let Some(input) = &args.eval_cold {

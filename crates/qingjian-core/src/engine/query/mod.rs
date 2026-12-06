@@ -5,6 +5,7 @@ use std::time::Instant;
 use converting::trim_sentence_alternates;
 
 use crate::engine::{Learner, is_raw};
+use crate::parser::RARE_SYLLABLES;
 use crate::ranking::{self, Scored};
 use crate::{Candidate, CandidateKind, Engine, ParseError};
 
@@ -66,6 +67,16 @@ impl Engine {
                     .blocked
                     .iter()
                     .any(|word| item.text.contains(word.as_str()))
+            });
+        }
+        if !self.extension_chars {
+            query.candidates.items.retain(|item| {
+                !item.text.chars().any(is_extension_char)
+                    || (!item.syllables.is_empty()
+                        && item
+                            .syllables
+                            .iter()
+                            .all(|syllable| RARE_SYLLABLES.contains(&syllable.as_str())))
             });
         }
         self.apply_demotions(&mut query.candidates.items);
@@ -159,6 +170,10 @@ impl Engine {
             false => self.query_phonetic(keys, rest, start),
         }
     }
+}
+
+fn is_extension_char(ch: char) -> bool {
+    ('\u{20000}'..='\u{3FFFF}').contains(&ch)
 }
 
 /// 词库命中的中文候选。`aux_code` 是给壳显示的辅码：筛码时是命中当前码段的那条，没在筛码

@@ -126,6 +126,10 @@ pub struct Args {
     #[arg(long)]
     pub show_tones: bool,
 
+    /// 显示扩展区生僻字（配置 `[general] extension_chars = true`）
+    #[arg(long)]
+    pub extension_chars: bool,
+
     /// 双拼方案（xiaohe / ziranma / microsoft / sogou / abc / xiaolang / shoudao / jiajia / ziguang，或用户双拼方案的目录），覆盖配置里的 `[general]` scheme；off 强制全拼
     #[arg(long)]
     pub shuangpin: Option<String>,

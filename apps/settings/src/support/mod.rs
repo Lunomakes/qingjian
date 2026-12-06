@@ -55,6 +55,8 @@ pub enum Feature {
     KeyHint,
     /// 拼音行按高亮候选显示带调拼音。
     ShowTones,
+    /// 显示扩展区生僻字。
+    ExtensionChars,
     /// 「实验功能」页：下载、启用知意与含章·通变。
     ExperimentalModels,
     /// 「实验功能」页的青简剪贴板。
@@ -81,7 +83,7 @@ pub enum Feature {
 
 impl Feature {
     #[cfg(test)]
-    pub const ALL: [Self; 36] = [
+    pub const ALL: [Self; 37] = [
         Self::AuxCode,
         Self::Schemes,
         Self::AutoPhrase,
@@ -108,6 +110,7 @@ impl Feature {
         Self::VocabularyTranslation,
         Self::KeyHint,
         Self::ShowTones,
+        Self::ExtensionChars,
         Self::ExperimentalModels,
         Self::Clipboard,
         Self::NumpadDigit,
@@ -173,6 +176,7 @@ impl Feature {
             Self::KeyHint => [Yes, Yes, Todo],
             // Fcitx 面板与应用里的行内拼音共用一串，还没分开
             Self::ShowTones => [Yes, Yes, Todo],
+            Self::ExtensionChars => [Yes, Yes, Yes],
             // Windows、Linux 的服务进程还没接知意；没有 GPU 时 CPU 上打分要发烫，先只开 macOS（Metal）
             Self::ExperimentalModels => [Yes, Yes, Todo],
             Self::Clipboard => [Yes, Yes, Todo],
@@ -218,6 +222,7 @@ impl Feature {
             Self::VocabularyTranslation => "生词本整句翻译",
             Self::KeyHint => "双拼键位提示",
             Self::ShowTones => "拼音行显示声调",
+            Self::ExtensionChars => "显示扩展区生僻字",
             Self::ExperimentalModels => "实验功能（知意、含章·通变）",
             Self::Clipboard => "青简剪贴板",
             Self::NumpadDigit => "小键盘数字",
@@ -272,6 +277,7 @@ impl Feature {
             Self::TranslatePanel => &[(PageId::Shortcuts, "shortcut.translate_panel")],
             Self::KeyHint => &[(PageId::Input, "input.key_hint")],
             Self::ShowTones => &[(PageId::Candidates, "candidates.show_tones")],
+            Self::ExtensionChars => &[(PageId::Candidates, "candidates.extension_chars")],
             Self::NumpadDigit => &[(PageId::Candidates, "candidates.numpad_digit")],
             Self::ShuangpinRawWindow => &[(PageId::Input, "input.raw_window")],
             Self::SingleChars => &[
