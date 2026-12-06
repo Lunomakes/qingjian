@@ -15,6 +15,11 @@ impl Engine {
         self.blocked = words.into_iter().filter(|w| !w.is_empty()).collect();
     }
 
+    /// 换「显示扩展区生僻字」开关（`[general] extension_chars`，缺省关）。
+    pub fn set_extension_chars(&mut self, show: bool) {
+        self.extension_chars = show;
+    }
+
     /// 换掉全部附加词库（导入、移除、开关之后）。格子缓存随之作废。
     pub fn set_extra_dictionaries(&mut self, dictionaries: Vec<Dictionary>) {
         self.extra_dictionaries = dictionaries;

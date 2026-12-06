@@ -113,6 +113,17 @@ pub fn candidates(ui: &mut Ui<Message>, page: &Page) -> Result<Vec<NodeId>, Rend
             false,
         )?);
     }
+    if Feature::ExtensionChars.here() {
+        rows.push(toggle_info(
+            ui,
+            page,
+            tr("candidates.extension_chars"),
+            Some(tr("candidates.extension_chars_info")),
+            ("general", "extension_chars"),
+            general.extension_chars,
+            false,
+        )?);
+    }
     out.push(section_title(ui, theme, tr("candidates.section_display"))?);
     out.push(group(ui, theme, &rows)?);
 

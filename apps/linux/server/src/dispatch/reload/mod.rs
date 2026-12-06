@@ -121,6 +121,8 @@ impl Router {
         self.engine
             .set_hold_selections(config.general.hold_selections);
         self.engine
+            .set_extension_chars(config.general.extension_chars);
+        self.engine
             .set_context_memory(config.model.context_memory_seconds);
         self.engine
             .set_shift_letter_compose(config.general.shift_letter.compose());

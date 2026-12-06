@@ -261,7 +261,7 @@ impl Router {
             .engine
             .set_custom_phrases(config.custom_phrases.clone())
         {
-            tracing::warn!(%error, "自定义短语配置未应用，保持原短语");
+            tracing::warn!(%error, "invalid custom phrases, keeping previous phrases");
         }
         // 拼音侧与形码侧一起装配（双拼 / 注音 / 混输都在里面）
         self.reload_schemes(config);
@@ -317,6 +317,8 @@ impl Router {
             .set_shuangpin_full_pinyin(config.general.shuangpin_full_pinyin);
         self.engine
             .set_hold_selections(config.general.hold_selections);
+        self.engine
+            .set_extension_chars(config.general.extension_chars);
         self.engine
             .set_context_memory(config.model.context_memory_seconds);
         let previous = self.config.render_settings();

@@ -70,6 +70,8 @@ impl Host {
         self.engine
             .set_hold_selections(config.general.hold_selections);
         self.engine
+            .set_extension_chars(config.general.extension_chars);
+        self.engine
             .set_context_memory(config.model.context_memory_seconds);
         self.engine.set_learning(config.general.learning);
         self.engine
@@ -88,7 +90,7 @@ impl Host {
         );
         if config.shortcut.switch_mode.control || config.shortcut.switch_mode.ctrl_alt_space {
             tracing::warn!(
-                "macOS 只支持单击 Shift 作为中英切换键，配置文件里写的 control / ctrl+alt+space 已忽略"
+                "macOS only supports Shift for switching between Chinese and English. Ignoring control and ctrl+alt+space"
             );
         }
         self.punctuation_keys = config.shortcut.toggle_punctuation;
@@ -145,7 +147,7 @@ impl Host {
                 match CloudPredictor::new_with_usage(&config.predict, usage.clone()) {
                     Ok(predictor) => self.engine.set_predictor(Box::new(predictor)),
                     Err(error) => {
-                        tracing::warn!(%error, "云联想未启用");
+                        tracing::warn!(%error, "cloud prediction unavailable");
                         self.engine.set_predictor(Box::new(NoPredictor));
                     }
                 }
@@ -153,7 +155,7 @@ impl Host {
                 match CloudGlossFiller::new_with_usage(&config.predict, usage) {
                     Ok(filler) => self.engine.set_gloss_filler(Box::new(filler)),
                     Err(error) => {
-                        tracing::warn!(%error, "释义兜底未启用");
+                        tracing::warn!(%error, "cloud glossary fallback unavailable");
                         self.engine.set_gloss_filler(Box::new(NoGlossFiller));
                     }
                 }

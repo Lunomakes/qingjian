@@ -16,6 +16,7 @@ mod custom;
 mod email;
 mod emoji;
 mod english;
+mod extension_chars;
 mod follow_up;
 mod general;
 mod generated;
