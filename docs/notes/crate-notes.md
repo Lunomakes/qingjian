@@ -597,6 +597,10 @@ Windows Server 自绘候选窗（GDI）按 `Frame.columns` / `column_ems` 画矩
 
 IMK 输入法，源码按 `app / host / imk / candidates / menubar / preferences` 分目录。
 
+候选窗的材质视图随面板自动伸缩。高亮从上方有状态行的布局或矩阵下排回到单行时，位图底部可能临时留出过渡空间。
+下一帧缩窗前用 `Backdrop::reset_insets` 清掉旧留边，否则 AppKit 会把留边加到玻璃的最小尺寸上，窗口缩不到目标大小。
+回归时用横排玻璃主题，显示状态行后去掉它，等高亮过渡结束再刷新一次单行，检查文字、高亮与底板仍居中。
+
 `[shortcut] enter_translation`（缺省关）只在无修饰键的回车且中文组句有高亮非中文译词时，路由到既有 `commit_translation_at`；译词缺失、为中文或首条空白时继续原来的命令路径。入口读取 `Host.settings` 当前配置，沿用文件监视器热加载；共享设置的快捷键页按平台支持表显示并支持恢复默认，空格与其他键不变。
 
 **在 Linux 上也能对它做类型检查**（不链接、不产出可执行文件，但编译错误与 clippy 都查得到）。

@@ -84,12 +84,17 @@ impl CandidateWindow {
         );
         let material = self.view.material();
         let target = NSRect::new(origin, bounds.size);
-        let (rect, content_rect) = if self.view.start_reveal(from, target) {
+        let (rect, mut content_rect) = if self.view.start_reveal(from, target) {
             (from, content_at(&bounds, from.size))
         } else {
             (target, bounds.content)
         };
+        if rect.size.width < from.size.width || rect.size.height < from.size.height {
+            self.backdrop.reset_insets();
+        }
         self.panel.setFrame_display(rect, true);
+        // 面板高度可能被取整。位图贴顶，左下角起算的材质也要按实际高度对齐。
+        content_rect.origin.y += self.backdrop.container().bounds().size.height - rect.size.height;
         self.backdrop.update(material, content_rect);
         self.order_front_on_active_space();
         self.apply_chrome(material.is_some());
@@ -102,13 +107,17 @@ impl CandidateWindow {
             None => self.key_hint.hide(),
         }
         if !self.panel.isVisible() {
-            tracing::warn!(?anchor, ?origin, "候选窗口 orderFront 之后仍不可见");
+            tracing::warn!(
+                ?anchor,
+                ?origin,
+                "candidate window still hidden after orderFront"
+            );
         } else {
             tracing::debug!(
                 ?anchor,
                 ?origin,
                 on_active_space = self.panel.isOnActiveSpace(),
-                "候选窗口已显示"
+                "candidate window shown"
             );
         }
     }

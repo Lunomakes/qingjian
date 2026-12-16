@@ -116,6 +116,18 @@ impl Backdrop {
         &self.container
     }
 
+    /// 自动伸缩会保留上一帧的留边，叠加玻璃的最小尺寸后可能挡住面板缩小。
+    /// 缩窗前先铺满，随后由 update 按新一帧的内容区重新留边。
+    pub fn reset_insets(&self) {
+        if let Some(installed) = &self.installed {
+            let view = installed.view.as_view();
+            let bounds = self.container.bounds();
+            if view.frame() != bounds {
+                view.setFrame(bounds);
+            }
+        }
+    }
+
     /// 按这一帧垫材质：`content` 是内容区（视图坐标，原点左下），圆角已换成点；`None` 撤掉。
     pub fn update(&mut self, material: Option<MaterialBacking>, content: NSRect) {
         let Some(mut backing) = material else {
